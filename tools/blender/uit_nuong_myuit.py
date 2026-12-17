@@ -1,6 +1,7 @@
-# Nuong anh sang (ban thu) cho mot so toa cua mo hinh MyUIT tach toa.
+# Nuong anh sang cho cac toa cua mo hinh MyUIT tach toa.
 # Chay ngam: blender -b --factory-startup -P tools/blender/uit_nuong_myuit.py -- [ten_ra] [obj1,obj2,...]
-# Vi du: ... -- uit_myuit_nuongB BLD_B,PODIUM_B  ->  public/models/uit_myuit_nuongB.glb (xem bang ?model=uit_myuit_nuongB)
+# Mac dinh: nuong moi BLD_* + PODIUM_* -> public/models/uit_myuit_nuong.glb (ban chinh tren web)
+# Thu rieng: ... -- uit_thu BLD_B,PODIUM_B  ->  public/models/uit_thu.glb (xem bang ?model=uit_thu)
 # Doc public/models/uit_myuit_tach.glb (khong sua file goc). Anh sang khop preset "thap" trong src/world/lighting.js,
 # mau khop src/world/palette.js: sua hai file do thi phai sua o day va nuong lai.
 import bpy, bmesh, math, os, sys
@@ -9,8 +10,8 @@ from mathutils import Vector
 
 THU_MUC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "public", "models")
 args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-TEN_RA = args[0] if args else "uit_myuit_nuongB"
-DOI_TUONG = (args[1] if len(args) > 1 else "BLD_B,PODIUM_B").split(",")
+TEN_RA = args[0] if args else "uit_myuit_nuong"
+DOI_TUONG = args[1].split(",") if len(args) > 1 else None  # None: moi BLD_* va PODIUM_*
 
 # preset "thap": huong mat troi three (x, y, z) -> Blender (x, -z, y)
 SUN_DIR = (140.0, -85.0, 78.0)
@@ -19,7 +20,7 @@ SKY, GROUND, HEMI = "bcd6ff", "d9b890", 2.6  # ram sang hon ban thoi gian thuc (
 SUN_ANGLE = 1.5     # do: mep bong hoi mem
 HE_SO = 0.75        # anh 8 bit luu gia tri x HE_SO (cho sang khong bi cat); web nhan nguoc lai
 PX_M = 12           # diem anh moi met (bi chan boi MAX)
-MAX = {"BLD_B": 2048, "PODIUM_B": 1024}
+MAX = {"BLD_A": 2048, "BLD_B": 2048, "BLD_C": 2048, "BLD_E": 2048}  # con lai toi da 1024
 SAMPLES = 640       # nhieu mau cho mang toi bot loang
 BU_SANG = 0.14      # cong them (mau x BU_SANG): hanh lang, goc khuat khong toi om
 MAT_NGUOC = 0.012   # diem toi hon muc nay: coi nhu mat bi lat (phap tuyen quay vao trong), lay ket qua phia ben kia
@@ -66,6 +67,9 @@ def chuan_vat_lieu(m, mau):
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=os.path.join(THU_MUC, "uit_myuit_tach.glb"))
 sc = bpy.context.scene
+if DOI_TUONG is None:
+    DOI_TUONG = sorted(o.name for o in sc.objects if o.type == "MESH" and o.name.startswith(("BLD_", "PODIUM_")))
+print("NUONG cac object:", DOI_TUONG)
 
 # mau nhu tren web (anh huong anh sang doi). Toa co mau rieng dung ban sao vat lieu.
 for m in list(bpy.data.materials):

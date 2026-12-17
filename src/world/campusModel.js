@@ -6,10 +6,10 @@ import { useGLTF } from "@react-three/drei";
 import { LANDMARKS } from "../data/zones";
 import { applyPalette } from "./palette";
 
-// Ban chinh: toa B + san bac da nuong anh sang (nuong tu uit_myuit_tach.glb bang tools/blender/uit_nuong_myuit.py)
+// Ban chinh: moi toa (BLD_*) + san bac da nuong anh sang (nuong tu uit_myuit_tach.glb bang tools/blender/uit_nuong_myuit.py)
 // ?model=uit_myuit_tach: xem file glb khac trong public/models (vd ban chua nuong)
 const altModel = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("model");
-export const MODEL_URL = altModel && /^[\w-]+$/.test(altModel) ? `/models/${altModel}.glb` : "/models/uit_myuit_nuongB.glb";
+export const MODEL_URL = altModel && /^[\w-]+$/.test(altModel) ? `/models/${altModel}.glb` : "/models/uit_myuit_nuong.glb";
 
 // Tach cay (TREE_*) ra nhom rieng: cay khong dung va cham luoi tam giac (nang),
 // moi cay chi co mot tru va cham o than.

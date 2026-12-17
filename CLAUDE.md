@@ -56,8 +56,8 @@ Chia theo vai trò; file mới đặt đúng nhóm, import bằng đường dẫ
 
 ## Mô hình đang dùng (từ 26/11/2026)
 
-Web mặc định tải `public/models/uit_myuit_nuongB.glb` (từ 27/11): bản `uit_myuit_tach.glb` có `BLD_B` + `PODIUM_B`
-đã nướng ánh sáng (xem mục Đồ họa; `?model=uit_myuit_tach` để xem bản chưa nướng). Sửa mô hình thì xuất lại
+Web mặc định tải `public/models/uit_myuit_nuong.glb` (từ 11/12): bản `uit_myuit_tach.glb` có mọi tòa `BLD_*` +
+`PODIUM_B` đã nướng ánh sáng (xem mục Đồ họa; `?model=uit_myuit_tach` để xem bản chưa nướng). Sửa mô hình thì xuất lại
 `uit_myuit_tach.glb` rồi chạy lại `uit_nuong_myuit.py`. File `tach` là **MyUIT nguyên bản** (`map.glb`, chủ dự án được phép dùng), chỉ
 tách thành object, không dời/uốn đỉnh, không thêm khối nhìn thấy được. Mô hình tự dựng trước đây (`uit_campus.glb`)
 đã bỏ; mục "Mô hình 3D (bản cũ)" bên dưới chỉ để tham khảo.
@@ -78,7 +78,8 @@ tách thành object, không dời/uốn đỉnh, không thêm khối nhìn thấ
 
 - Nướng ánh sáng: `blender -b --factory-startup -P tools/blender/uit_nuong_myuit.py` (đầu vào `uit_myuit_tach.glb`).
   Ánh sáng khớp preset `thap`, màu khớp `palette.js`: đổi một trong hai thì sửa script và nướng lại. Object có prop
-  `baked`, `lm` → `MeshBasicMaterial`. Mới nướng B + sân bậc; nướng thêm tòa khác chỉ khi chủ dự án bảo.
+  `baked`, `lm` → `MeshBasicMaterial`. Mặc định nướng mọi `BLD_*` + `PODIUM_*` (11/12); mặt đất, cây, mái che lối
+  đi (`map`, `ROOF_walk`) chưa nướng nên vẫn cần bóng thời gian thực.
 - Bóng nhân vật trên mặt đã nướng: `world/CharShadow.jsx` + `charShadowMaterial.js` (chụp độ sâu riêng nhân vật;
   tia về phía mặt trời bị che thì không vẽ).
 - Ánh sáng mặc định `thap` (nắng thấp, chủ dự án chọn) trong `world/lighting.js`; `?nang=tuoi|sang|trua|chieu` để so.
@@ -182,8 +183,8 @@ tách thành object, không dời/uốn đỉnh, không thêm khối nhìn thấ
 - Nướng ánh sáng (đang thử, mới có B + mặt đất/lối đi/sân bậc): `uit_lightbake.py` nướng nắng, bóng mềm, ánh sáng dội,
   bo cạnh (node Bevel) vào texture; kiểu ánh sáng `LIGHT` = `sang` / `trua` / `chieu` (bảng `PRESETS`, phải khớp
   `src/world/lighting.js`). Object đã nướng có custom prop `baked` → web dùng `MeshBasicMaterial` (không tính đèn,
-  không nhận bóng thời gian thực; nhân vật có vệt bóng tròn dưới chân). Bản thử xuất ra `public/models/uit_campus_bakeB*.glb`,
-  xem bằng `?model=uit_campus_bakeB_sang&nang=sang` (chưa commit glb thử). Chủ dự án chọn kiểu `sang` (19/11),
+  không nhận bóng thời gian thực; nhân vật có vệt bóng tròn dưới chân). Bản thử từng xuất ra `public/models/uit_campus_bakeB*.glb`
+  (đã xóa 11/12). Chủ dự án chọn kiểu `sang` (19/11),
   đã đưa vào mô hình chính (B, sân bậc, mặt đất, lối đi; web mặc định nắng sáng). Tòa khác chưa nướng
   (chỉ nướng thêm khi chủ dự án bảo rõ tòa nào). Bản .blend trước khi nướng: `uit_blockout_truoc_nuong.blend`.
 - Xuất ra web bằng script `uit_export.py` trong Blender → `public/models/uit_campus.glb` (nén Draco).
