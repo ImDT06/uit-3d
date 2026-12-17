@@ -16,6 +16,93 @@ export function unlockAudio() {
   noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
   const d = noise.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  if (ambWanted) startAmbience();
+}
+
+// ---------------------------------------------------------------- am thanh nen (gio + chim hot)
+let amb = null;
+let ambWanted = false;
+
+export function setAmbience(on) {
+  ambWanted = on;
+  if (on) startAmbience();
+  else stopAmbience();
+}
+
+function startAmbience() {
+  if (!ctx || amb) return;
+  const master = ctx.createGain();
+  master.gain.value = useSettings.getState().volume;
+  master.connect(ctx.destination);
+  // gio: nhieu trang lap, loc thap, to nho theo tung con
+  const src = ctx.createBufferSource();
+  src.buffer = noise;
+  src.loop = true;
+  const lp = ctx.createBiquadFilter();
+  lp.type = "lowpass";
+  lp.frequency.value = 380;
+  lp.Q.value = 0.4;
+  const wg = ctx.createGain();
+  wg.gain.value = 0;
+  src.connect(lp).connect(wg).connect(master);
+  src.start();
+  const gust = () => {
+    const t = ctx.currentTime;
+    wg.gain.setTargetAtTime(0.02 + Math.random() * 0.045, t, 1.6);
+    lp.frequency.setTargetAtTime(260 + Math.random() * 420, t, 1.8);
+  };
+  gust();
+  const gustTimer = setInterval(gust, 2600);
+  // chim hot: chuoi 2-5 not ngan, cao do luot len/xuong, vi tri trai/phai ngau nhien
+  let birdTimer = null;
+  const chirp = () => {
+    if (ctx.state === "running") {
+      const t0 = ctx.currentTime;
+      const base = 2300 + Math.random() * 2000;
+      const k = 2 + Math.floor(Math.random() * 4);
+      const pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+      if (pan) pan.pan.value = Math.random() * 1.6 - 0.8;
+      const out = ctx.createGain();
+      out.gain.value = 0.35 + Math.random() * 0.5; // gan / xa
+      (pan ? out.connect(pan).connect(master) : out.connect(master));
+      for (let i = 0; i < k; i++) {
+        const t = t0 + i * (0.09 + Math.random() * 0.08);
+        const dur = 0.05 + Math.random() * 0.09;
+        const o = ctx.createOscillator();
+        o.type = "sine";
+        const f = base * (0.9 + Math.random() * 0.25);
+        o.frequency.setValueAtTime(f, t);
+        o.frequency.exponentialRampToValueAtTime(f * (Math.random() < 0.5 ? 1.35 : 0.75), t + dur);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(0.045, t + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g).connect(out);
+        o.start(t);
+        o.stop(t + dur + 0.02);
+      }
+    }
+    birdTimer = setTimeout(chirp, 1200 + Math.random() * 4800);
+  };
+  birdTimer = setTimeout(chirp, 800);
+  const unsub = useSettings.subscribe((s) => master.gain.setTargetAtTime(s.volume, ctx.currentTime, 0.1));
+  amb = {
+    stop: () => {
+      clearInterval(gustTimer);
+      clearTimeout(birdTimer);
+      unsub();
+      master.gain.setTargetAtTime(0, ctx.currentTime, 0.3);
+      setTimeout(() => {
+        src.stop();
+        master.disconnect();
+      }, 1500);
+    },
+  };
+}
+
+function stopAmbience() {
+  amb?.stop();
+  amb = null;
 }
 
 function burst({ freq, q = 1, dur, gain, type = "lowpass", pitchJitter = 0.15 }) {

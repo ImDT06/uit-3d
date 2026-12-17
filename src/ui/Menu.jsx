@@ -158,6 +158,13 @@ export default function Menu() {
             <button onClick={() => { restartTutorial(); close(); }}>Xem lại hướng dẫn</button>
             <button onClick={() => { if (spawn) teleportTo(spawn); close(); }}>Về điểm xuất phát</button>
             <button onClick={() => useGame.getState().setMode("intro")}>Về trang chủ</button>
+            <div className="menu-credit">
+              Bối cảnh quanh trường: dữ liệu ©{" "}
+              <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
+                OpenStreetMap
+              </a>{" "}
+              contributors
+            </div>
           </>
         ) : (
           <>

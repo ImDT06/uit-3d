@@ -1,7 +1,7 @@
 # UIT 3D
 
 Website khám phá khuôn viên trường UIT (ĐH Công nghệ Thông tin, ĐHQG-HCM) bằng 3D, kiểu game thế giới mở:
-đi lại trong trường, mỗi khu vực có thông tin, ảnh, nhiệm vụ, minigame và easter egg.
+đi lại trong trường, mỗi khu vực có thông tin, ảnh, minigame và easter egg.
 
 - Deploy: https://uit-3d-alpha.vercel.app (Vercel tự build khi push lên `main`)
 - Trả lời và viết comment, nội dung giao diện bằng tiếng Việt.
@@ -72,7 +72,8 @@ tách thành object, không dời/uốn đỉnh, không thêm khối nhìn thấ
   cạnh gấp > 30° để sắc (không thì tường bị vệt hình nêm).
 - Camera chặn `BLD_`, `PODIUM_`, `ROOF_` (BVH `three-mesh-bvh`), sát tường thì ẩn nhân vật.
 - Màu đổi trên web theo tên vật liệu: `src/world/palette.js` (`?mau=goc` xem màu gốc). Không tự tô thêm họa tiết.
-- Chưa có `ITEM_*` (điểm vật phẩm nhiệm vụ). Chưa đo FPS trên điện thoại.
+- Chưa đo FPS trên điện thoại. (Ý tưởng nhặt vật phẩm `ITEM_*` đã bỏ, 17/12; code đọc `ITEM_*` còn sót trong
+  `campusModel.js`, `store.items`.)
 
 ## Đồ họa
 
@@ -88,6 +89,19 @@ tách thành object, không dời/uốn đỉnh, không thêm khối nhìn thấ
 
 - Điện thoại (màn cảm ứng): chế độ Tự động không lên Cao, ảnh bóng 1024, vùng bóng 45 m, vẽ lại bóng cách khung
   (`App.jsx`, `Sun.jsx`).
+
+## Bối cảnh sống (`src/world/canh/`, từ 18/12)
+
+- Dữ liệu sinh bằng `tools/blender/uit_canh.py` (xem README trong `tools/blender/`), xuất ra `public/models/canh*.{json,png}`.
+  Sửa mô hình web thì chạy lại script này (lưới mặt đất và độ cao của cây lấy từ mô hình).
+- `CanhTruong.jsx`: cây, bụi, hoa trong trường + vân mặt đất / bóng mờ dưới tán (`groundFx.js`). Dùng ở cả trang chủ
+  và chế độ khám phá.
+- `CanhKhamPha.jsx` (chỉ chế độ khám phá): cỏ quanh nhân vật (`Grass.jsx`), sinh viên đi theo lối đi (`Npcs.jsx`, A* trên
+  lưới 1 m), chim (`Birds.jsx`), âm thanh gió/chim (`setAmbience` trong `sfx.js`), cảnh ngoài trường (`Ngoai.jsx`: đường,
+  nhà OSM, nhà dân tự sinh từ ảnh vệ tinh, hồ, hàng rào trường tự chừa lối ở chỗ có đường, xe chạy). Va chạm thân cây: `TreeColliders`.
+- Cây tự sinh bằng code (`treeGeo.js`: tán tròn, dầu/sao cao, phượng, cau, bụi, hoa), vẽ bằng InstancedMesh với 3 mức chi tiết
+  (`Trees.jsx`), gió trong shader, tán gần camera tan dần (dither) để không che màn hình.
+- Dữ liệu OSM cần ghi nguồn (ODbL): dòng ghi nguồn trong Menu tạm dừng.
 
 ## Nhân vật
 
@@ -204,9 +218,9 @@ tách thành object, không dời/uốn đỉnh, không thêm khối nhìn thấ
 ## Việc tiếp theo (theo thứ tự)
 
 0. Kiểm tra trang chủ + tham quan trên máy và điện thoại thật, commit, push để Vercel deploy.
-1. Hệ thống nhiệm vụ: hiện vật phẩm tại các `ITEM_*` (đã có vị trí trong `store.items`), chạm là nhặt,
-   danh sách nhiệm vụ trên HUD, lưu tiến độ localStorage. Nhiệm vụ mẫu: nhặt 12 vật phẩm; "khám phá đủ khu vực"
-   chuyển từ bộ đếm `visited` thành nhiệm vụ.
+1. **Dựng chính xác mô hình UIT** (ưu tiên số 1 từ 17/12). Hệ thống nhiệm vụ nhặt vật phẩm đã bỏ.
+   Chủ dự án: mô hình MyUIT hiện tại đã khá ổn, **chỉ sửa đúng những chỗ chủ dự án chỉ ra** (không tự rà soát,
+   không tự sửa thêm). Tham chiếu khi cần: ảnh vệ tinh (`D:\uit3d\gis_cache`), tour 360, ảnh chủ dự án tự chụp.
 2. ~~Sửa lỗi + tối ưu~~ (xong 19/11: va chạm 304 lần thử không lọt, hết vệt bóng, JS lúc mở trang 3,6 → 1,3 MB,
    og:image). Còn: đo FPS trên điện thoại thật bằng `?fps`.
 3. Nội dung `src/data/zones.js`: mô tả cho E, D, chốt bảo vệ, X2 (X2 chưa rõ là gì), ảnh ở `public/images/`.

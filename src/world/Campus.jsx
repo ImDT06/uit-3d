@@ -1,10 +1,12 @@
-import { useEffect, useMemo } from "react";
+import { Suspense, useEffect, useMemo } from "react";
 import { useGLTF, Html } from "@react-three/drei";
 import { RigidBody, CylinderCollider, CuboidCollider, ConvexHullCollider } from "@react-three/rapier";
 import { useGame } from "../game/store";
 import { zoneInfo, LANDMARKS } from "../data/zones";
 import { MODEL_URL, splitScene } from "./campusModel";
 import CharShadow from "./CharShadow";
+import CanhTruong from "./canh/CanhTruong";
+import { TreeColliders } from "./canh/CanhKhamPha";
 
 // Tim diem xuat phat khong nam trong toa nha nao, gan tam truong nhat
 function findSpawn(boxes) {
@@ -47,6 +49,12 @@ export default function Campus() {
       <RigidBody type="fixed" colliders="trimesh">
         <primitive object={scene} />
       </RigidBody>
+
+      {/* Cay, bui, hoa (uit_canh.py) + tru va cham o than cay */}
+      <Suspense fallback={null}>
+        <CanhTruong scene={scene} explore />
+        <TreeColliders />
+      </Suspense>
 
       {/* Cay: chi hien thi, va cham bang tru o than */}
       <primitive object={deco} />

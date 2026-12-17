@@ -28,3 +28,7 @@
 .key-row button { min-width: 120px; padding: 6px 10px; }
 .key-row button.waiting { background: #ffd23f; }
 .key-row.fixed button { background: #f5f6fa; color: #556; cursor: default; }
+
+/* ghi nguon du lieu ban do (OSM, giay phep ODbL) */
+.menu-credit { margin-top: 6px; font-size: 11px; opacity: 0.65; text-align: center; }
+.menu-credit a { color: inherit; }

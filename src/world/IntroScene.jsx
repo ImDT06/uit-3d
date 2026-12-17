@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import CanhTruong from "./canh/CanhTruong";
 import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useGLTF, CameraControls, Html } from "@react-three/drei";
@@ -240,6 +241,10 @@ export default function IntroScene() {
         <primitive object={scene} />
         <primitive object={deco} />
       </group>
+      {/* cay, bui, hoa (ngoai nhom tren: khong can do tro chuot qua hang nghin cay) */}
+      <Suspense fallback={null}>
+        <CanhTruong scene={scene} />
+      </Suspense>
 
       {/* be sa ban duoi mat dat */}
       {edge ? (

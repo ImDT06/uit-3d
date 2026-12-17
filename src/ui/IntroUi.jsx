@@ -45,8 +45,8 @@ export default function IntroUi() {
             trong thế giới 3D
           </h1>
           <p>
-            Dạo quanh khuôn viên như một game thế giới mở: đi giữa các tòa nhà, xem thông tin từng khu vực, làm nhiệm
-            vụ và tìm những điều bất ngờ.
+            Dạo quanh khuôn viên như một game thế giới mở: đi giữa các tòa nhà, hàng cây và dòng người, xem thông tin
+            từng khu vực và tìm những điều bất ngờ.
           </p>
           <div className="intro-actions">
             <button className="btn-primary" onClick={() => setMode("tour", 0)}>
